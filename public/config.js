@@ -1,2 +1,2 @@
-// Address of the API. While empty, the app saves on each phone only, with no login.
-window.EVENT_BUDGET={url:""};
+// Address of the API. vercel.json passes /api on to the Cloudflare Worker.
+window.EVENT_BUDGET={url:"/api"};
