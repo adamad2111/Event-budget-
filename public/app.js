@@ -30,7 +30,7 @@ function soloRpc(fn,a){
     try{localStorage.setItem(LK+'-solo',JSON.stringify(d))}catch{throw{code:'storage'}}solo.rev++;return{ok:true}}
   if(fn==='receipt_add')throw{message:'Receipts can be added once the database is connected.'};
   return{setup:false}}
-async function rpc(fn,args={}){if(SOLO)return soloRpc(fn,args);let res;try{res=await fetch(CFG.url+'/rest/v1/rpc/eb_'+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:CFG.key},body:JSON.stringify(args)})}catch{throw{code:'offline'}}
+async function rpc(fn,args={}){if(SOLO)return soloRpc(fn,args);let res;try{res=await fetch(CFG.url+'/'+fn,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(args)})}catch{throw{code:'offline'}}
   const t=await res.text();let j=null;try{j=t?JSON.parse(t):null}catch{}if(!res.ok)throw{code:j?.message||'http_'+res.status};return j}
 let U={tab:'home',ev:null,q:'',flt:'all',sort:'cat',pf:'due',arch:false},sheet=null,snapSheet=null;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));

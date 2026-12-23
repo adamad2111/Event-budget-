@@ -1,2 +1,2 @@
-// Fill in to connect Supabase. The publishable key is safe to be public; never put a secret key here.
-window.EVENT_BUDGET={url:"",key:""};
+// Address of the API. While empty, the app saves on each phone only, with no login.
+window.EVENT_BUDGET={url:""};

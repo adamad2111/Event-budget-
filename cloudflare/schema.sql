@@ -1,0 +1,9 @@
+-- Event budget tables for Cloudflare D1
+CREATE TABLE IF NOT EXISTS docs(coll TEXT NOT NULL, id TEXT NOT NULL, body TEXT NOT NULL, updated_at TEXT NOT NULL, updated_by TEXT, PRIMARY KEY(coll,id)) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS people(phone TEXT PRIMARY KEY, name TEXT NOT NULL, role TEXT NOT NULL CHECK(role IN ('admin','edit','view')), salt TEXT, pin_hash TEXT, code_hash TEXT, code_until INTEGER, fails INTEGER NOT NULL DEFAULT 0, locked_until INTEGER NOT NULL DEFAULT 0, added TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS sessions(token_hash TEXT PRIMARY KEY, phone TEXT NOT NULL, expires_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS receipts(id TEXT NOT NULL, part INTEGER NOT NULL, type TEXT NOT NULL, data TEXT NOT NULL, added_by TEXT, added_at TEXT NOT NULL, PRIMARY KEY(id,part));
+CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT NOT NULL);
+INSERT OR IGNORE INTO meta VALUES('rev','1');
+CREATE VIEW IF NOT EXISTS v_expenses AS SELECT d.id, json_extract(e.body,'$.name') event, json_extract(d.body,'$.name') expense, json_extract(d.body,'$.est') unit_price, json_extract(d.body,'$.qty') qty, json_extract(d.body,'$.actual') final_bill, json_extract(d.body,'$.status') approval, d.updated_by, d.updated_at FROM docs d LEFT JOIN docs e ON e.coll='events' AND e.id=json_extract(d.body,'$.ev') WHERE d.coll='items';
+CREATE VIEW IF NOT EXISTS v_payments AS SELECT d.id, json_extract(e.body,'$.name') event, json_extract(i.body,'$.name') expense, json_extract(d.body,'$.amt') amount, json_extract(d.body,'$.date') date, json_extract(d.body,'$.paid') paid, json_extract(d.body,'$.method') method, d.updated_by, d.updated_at FROM docs d LEFT JOIN docs e ON e.coll='events' AND e.id=json_extract(d.body,'$.ev') LEFT JOIN docs i ON i.coll='items' AND i.id=json_extract(d.body,'$.item') WHERE d.coll='payments';
